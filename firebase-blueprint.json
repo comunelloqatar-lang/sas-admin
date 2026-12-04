@@ -1,0 +1,585 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Non-PII workspace operator display record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "roleLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "roleLabel", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII contact record for the authenticated operator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "boundSiteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "SiteWorkspace": {
+      "title": "SiteWorkspace",
+      "description": "Tenant site workspace configuration with non-transferable .qa and .gov priority policy.",
+      "type": "object",
+      "properties": {
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "subdomain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["Growth", "Scale", "Enterprise"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Trial", "Suspended"]
+        },
+        "domainPriorityEnabled": {
+          "type": "boolean"
+        },
+        "nonTransferable": {
+          "type": "boolean"
+        },
+        "policyTransferAllowed": {
+          "type": "boolean"
+        },
+        "boundGoogleAccount": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "policyId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "policyChecksum": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "qatarGeoPolicyEnabled": {
+          "type": "boolean"
+        },
+        "policyGuardEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "siteId",
+        "ownerId",
+        "name",
+        "domain",
+        "subdomain",
+        "region",
+        "plan",
+        "status",
+        "domainPriorityEnabled",
+        "nonTransferable",
+        "policyTransferAllowed",
+        "boundGoogleAccount",
+        "policyId",
+        "policyChecksum",
+        "qatarGeoPolicyEnabled",
+        "policyGuardEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsSnapshot": {
+      "title": "AnalyticsSnapshot",
+      "description": "Persisted site web analytics and Search Console performance snapshot.",
+      "type": "object",
+      "properties": {
+        "snapshotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyUrl": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "dateRange": {
+          "type": "string",
+          "enum": ["7d", "14d", "30d"]
+        },
+        "clicks": {
+          "type": "number"
+        },
+        "impressions": {
+          "type": "number"
+        },
+        "ctrPct": {
+          "type": "number"
+        },
+        "avgPosition": {
+          "type": "number"
+        },
+        "indexedPages": {
+          "type": "number"
+        },
+        "excludedPages": {
+          "type": "number"
+        },
+        "lcpMs": {
+          "type": "number"
+        },
+        "searchConsoleConnected": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "snapshotId",
+        "siteId",
+        "ownerId",
+        "propertyUrl",
+        "dateRange",
+        "clicks",
+        "impressions",
+        "ctrPct",
+        "avgPosition",
+        "indexedPages",
+        "excludedPages",
+        "lcpMs",
+        "searchConsoleConnected",
+        "source",
+        "createdAt"
+      ]
+    },
+    "IndexingCheck": {
+      "title": "IndexingCheck",
+      "description": "Search Console URL Inspection & indexing readiness record.",
+      "type": "object",
+      "properties": {
+        "checkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inspectedUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 512
+        },
+        "propertyUrl": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "verdict": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "coverageState": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "indexingState": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "robotsTxtState": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "lastCrawlTime": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "canonicalUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "priorityTier": {
+          "type": "string",
+          "enum": ["gov", "qa", "standard"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "checkId",
+        "siteId",
+        "ownerId",
+        "inspectedUrl",
+        "propertyUrl",
+        "verdict",
+        "coverageState",
+        "indexingState",
+        "robotsTxtState",
+        "lastCrawlTime",
+        "canonicalUrl",
+        "priorityTier",
+        "createdAt"
+      ]
+    },
+    "SiteAuditReport": {
+      "title": "SiteAuditReport",
+      "description": "Live technical SEO, robots.txt, sitemap, and security header audit run.",
+      "type": "object",
+      "properties": {
+        "auditId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 512
+        },
+        "httpStatus": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "titleTag": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "hasMetaDescription": {
+          "type": "boolean"
+        },
+        "canonicalUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "robotsAllowed": {
+          "type": "boolean"
+        },
+        "sitemapUrlCount": {
+          "type": "number"
+        },
+        "httpsEnforced": {
+          "type": "boolean"
+        },
+        "priorityTier": {
+          "type": "string",
+          "enum": ["gov", "qa", "standard"]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "findings": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "auditId",
+        "siteId",
+        "ownerId",
+        "targetUrl",
+        "httpStatus",
+        "score",
+        "titleTag",
+        "hasMetaDescription",
+        "canonicalUrl",
+        "robotsAllowed",
+        "sitemapUrlCount",
+        "httpsEnforced",
+        "priorityTier",
+        "summary",
+        "findings",
+        "createdAt"
+      ]
+    },
+    "QuoteRecord": {
+      "title": "QuoteRecord",
+      "description": "Persisted QAR customer quotation summary.",
+      "type": "object",
+      "properties": {
+        "quoteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "number": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "totalQar": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Sent", "Approved", "Converted"]
+        },
+        "priorityTier": {
+          "type": "string",
+          "enum": ["gov", "qa", "standard"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "quoteId",
+        "siteId",
+        "ownerId",
+        "number",
+        "customerName",
+        "projectTitle",
+        "totalQar",
+        "status",
+        "priorityTier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Immutable governance and audit trail event.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "resource": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["success", "failed", "denied"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "logId",
+        "siteId",
+        "ownerId",
+        "category",
+        "action",
+        "resource",
+        "summary",
+        "outcome",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Operator display profile (no PII)"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated operator PII document"
+    },
+    "/sites/{siteId}": {
+      "schema": { "$ref": "#/entities/SiteWorkspace" },
+      "description": "Comunello Qatar tenant site workspace and non-transferable policy record"
+    },
+    "/sites/{siteId}/analyticsSnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/AnalyticsSnapshot" },
+      "description": "Site web analytics and Search Console metrics snapshots"
+    },
+    "/sites/{siteId}/indexingChecks/{checkId}": {
+      "schema": { "$ref": "#/entities/IndexingCheck" },
+      "description": "Search Console URL inspection and indexing checks"
+    },
+    "/sites/{siteId}/siteAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/SiteAuditReport" },
+      "description": "Live SEO, robots.txt, sitemap, and security header audits"
+    },
+    "/sites/{siteId}/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/QuoteRecord" },
+      "description": "QAR quotation records synced from Gemini and manual billing"
+    },
+    "/sites/{siteId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogRecord" },
+      "description": "Immutable workspace audit events"
+    }
+  }
+}

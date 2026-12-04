@@ -1,0 +1,6 @@
+{
+  "name": "Comunello Qatar — Mail & Operations Workspace",
+  "description": "Comunello Qatar multi-tenant gate automation, parking control, and live Gmail API backend Mail Dashboard workspace for comunelloqatar.com across Doha, Lusail, The Pearl-Qatar, Al Wakrah, and Al Rayyan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

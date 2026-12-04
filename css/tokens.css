@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Loam — o03 Design Language Tokens (Multi-Tenant SaaS Workspace Shell)
+   Strict palette, typography, geometry, spacing, and motion tokens.
+   Zero gradients · Zero glass/blur · Zero drop-shadow separators
+   ========================================================================== */
+
+:root {
+  /* 1. Exact Measured Palette (o03) */
+  --soil: #1E2A27;        /* Page background; primary ink on light/accent surfaces */
+  --moss: #2C382F;        /* Primary content card surface on dark page */
+  --paper: #EEEBE4;       /* Featured light surface; active rail items; reading/editing surfaces */
+  --sand: #E8E1D0;        /* Quiet inset panel inside paper surfaces */
+  --bone: #E0E0D6;        /* Primary text on dark surfaces */
+  --chartreuse: #D4E07D;  /* Primary action fill on dark surfaces; nominal/active indicator */
+  --terracotta: #DD7339;  /* Full-width wash slabs; critical live status/alert/warning slabs */
+  --lilac: #E0C0D9;       /* Secondary capsule fill; label on oxblood/soil; ordinal numerals */
+  --oxblood: #764135;     /* Conversion/confirm/danger panel wash; action fill on paper */
+  --hairline: #545F5C;    /* 1px row/grid divider on dark surfaces */
+  --sub-footer: #24302A;  /* Bottom strip & collapsed surface tint */
+  --muted: #414D37;       /* Legal/copyright micro-text on sub-footer strip */
+
+  /* Derived opacity-only ink tones (no grey hexes introduced) */
+  --bone-soft: rgba(224, 224, 214, 0.74);
+  --bone-faint: rgba(224, 224, 214, 0.48);
+  --bone-stroke: rgba(224, 224, 214, 0.34);
+  --soil-soft: rgba(30, 42, 39, 0.72);
+  --soil-faint: rgba(30, 42, 39, 0.48);
+  --soil-stroke: rgba(30, 42, 39, 0.24);
+  --scrim: rgba(0, 0, 0, 0.56);
+
+  /* Surface-inherited semantic ink tokens */
+  --text-primary: var(--bone);
+  --text-secondary: var(--bone-soft);
+  --border-subtle: var(--hairline);
+
+  /* 2. Typography (Urbanist + Newsreader + IBM Plex Mono strictly for JSON/IPs) */
+  --font-sans: 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 3. Layout & Rhythm */
+  --gutter: 28px;
+  --gap-surface: 32px;
+  --pad-card: 34px;
+  --header-h: 72px;
+  --sidebar-w: 276px;
+  --sidebar-collapsed-w: 78px;
+  --measure: 560px;
+  --reading-col: 680px;
+
+  /* 4. Uniform Card & Panel Radii */
+  --r-card: 20px;              /* Uniform rounded corners across all cards */
+  --r-slab: 20px;              /* Wash slabs, modals, drawers, panels */
+  --r-callout: 20px;           /* Sand inset callouts inside paper */
+  --r-header: 0 0 20px 20px;   /* Sticky paper header tab */
+  --r-pill: 9999px;            /* Capsules, chips, inputs */
+
+  /* 5. Motion Grammar (5-Slot Measured Curves & Durations) */
+  --ease-curtain: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.41, 1.79, 0.64, 1);
+  --dur-curtain: 420ms;
+  --delay-curtain: 60ms;
+  --dur-spring: 300ms;
+  --dur-press: 150ms;
+  --dur-focus: 220ms;
+  --dur-colour: 240ms;
+  --stagger-step: 50ms;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 16px;
+    --gap-surface: 24px;
+    --pad-card: 22px;
+    --header-h: 60px;
+  }
+}

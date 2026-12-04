@@ -1,0 +1,381 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety-net catch-all (default deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'comunelloqa@gmail.com';
+    }
+
+    function isAdmin() {
+      return isAdminEmail() || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isSiteOwner(siteId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/sites/$(siteId)) &&
+        get(/databases/$(database)/documents/sites/$(siteId)).data.ownerId == request.auth.uid;
+    }
+
+    function canAccessSiteParent(siteId) {
+      return isSiteOwner(siteId) || isAdmin();
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserPublic(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'roleLabel', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'roleLabel', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.roleLabel is string && data.roleLabel.size() >= 1 && data.roleLabel.size() <= 80 &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'boundSiteId', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        (!('boundSiteId' in data) || isValidId(data.boundSiteId)) &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidSite(data, siteId) {
+      return data.keys().hasAll([
+          'siteId', 'ownerId', 'name', 'domain', 'subdomain', 'region',
+          'plan', 'status', 'domainPriorityEnabled', 'nonTransferable',
+          'policyTransferAllowed', 'boundGoogleAccount', 'policyId',
+          'policyChecksum', 'qatarGeoPolicyEnabled', 'policyGuardEnabled',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'siteId', 'ownerId', 'name', 'domain', 'subdomain', 'region',
+          'plan', 'status', 'domainPriorityEnabled', 'nonTransferable',
+          'policyTransferAllowed', 'boundGoogleAccount', 'policyId',
+          'policyChecksum', 'qatarGeoPolicyEnabled', 'policyGuardEnabled',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.siteId) && data.siteId == siteId &&
+        isValidId(data.ownerId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.domain is string && data.domain.size() >= 3 && data.domain.size() <= 180 &&
+        data.subdomain is string && data.subdomain.size() >= 1 && data.subdomain.size() <= 80 &&
+        data.region is string && data.region.size() >= 2 && data.region.size() <= 64 &&
+        data.plan in ['Growth', 'Scale', 'Enterprise'] &&
+        data.status in ['Active', 'Trial', 'Suspended'] &&
+        data.domainPriorityEnabled is bool &&
+        data.nonTransferable == true &&
+        data.policyTransferAllowed == false &&
+        data.boundGoogleAccount is string && data.boundGoogleAccount.size() <= 180 &&
+        isValidId(data.policyId) &&
+        data.policyChecksum is string && data.policyChecksum.size() >= 4 && data.policyChecksum.size() <= 64 &&
+        data.qatarGeoPolicyEnabled is bool &&
+        data.policyGuardEnabled is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAnalyticsSnapshot(data, siteId, snapshotId) {
+      return data.keys().hasAll([
+          'snapshotId', 'siteId', 'ownerId', 'propertyUrl', 'dateRange',
+          'clicks', 'impressions', 'ctrPct', 'avgPosition', 'indexedPages',
+          'excludedPages', 'lcpMs', 'searchConsoleConnected', 'source', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'snapshotId', 'siteId', 'ownerId', 'propertyUrl', 'dateRange',
+          'clicks', 'impressions', 'ctrPct', 'avgPosition', 'indexedPages',
+          'excludedPages', 'lcpMs', 'searchConsoleConnected', 'source', 'createdAt'
+        ]) &&
+        isValidId(data.snapshotId) && data.snapshotId == snapshotId &&
+        isValidId(data.siteId) && data.siteId == siteId &&
+        isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.propertyUrl is string && data.propertyUrl.size() >= 3 && data.propertyUrl.size() <= 256 &&
+        data.dateRange in ['7d', '14d', '30d'] &&
+        data.clicks is number && data.clicks >= 0 &&
+        data.impressions is number && data.impressions >= 0 &&
+        data.ctrPct is number && data.ctrPct >= 0 && data.ctrPct <= 100 &&
+        data.avgPosition is number && data.avgPosition >= 0 &&
+        data.indexedPages is number && data.indexedPages >= 0 &&
+        data.excludedPages is number && data.excludedPages >= 0 &&
+        data.lcpMs is number && data.lcpMs >= 0 &&
+        data.searchConsoleConnected is bool &&
+        data.source is string && data.source.size() >= 1 && data.source.size() <= 64 &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidIndexingCheck(data, siteId, checkId) {
+      return data.keys().hasAll([
+          'checkId', 'siteId', 'ownerId', 'inspectedUrl', 'propertyUrl',
+          'verdict', 'coverageState', 'indexingState', 'robotsTxtState',
+          'lastCrawlTime', 'canonicalUrl', 'priorityTier', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'checkId', 'siteId', 'ownerId', 'inspectedUrl', 'propertyUrl',
+          'verdict', 'coverageState', 'indexingState', 'robotsTxtState',
+          'lastCrawlTime', 'canonicalUrl', 'priorityTier', 'createdAt'
+        ]) &&
+        isValidId(data.checkId) && data.checkId == checkId &&
+        isValidId(data.siteId) && data.siteId == siteId &&
+        isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.inspectedUrl is string && data.inspectedUrl.size() >= 4 && data.inspectedUrl.size() <= 512 &&
+        data.propertyUrl is string && data.propertyUrl.size() >= 3 && data.propertyUrl.size() <= 256 &&
+        data.verdict is string && data.verdict.size() >= 1 && data.verdict.size() <= 64 &&
+        data.coverageState is string && data.coverageState.size() >= 1 && data.coverageState.size() <= 180 &&
+        data.indexingState is string && data.indexingState.size() >= 1 && data.indexingState.size() <= 120 &&
+        data.robotsTxtState is string && data.robotsTxtState.size() >= 1 && data.robotsTxtState.size() <= 80 &&
+        data.lastCrawlTime is string && data.lastCrawlTime.size() <= 64 &&
+        data.canonicalUrl is string && data.canonicalUrl.size() <= 512 &&
+        data.priorityTier in ['gov', 'qa', 'standard'] &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidSiteAudit(data, siteId, auditId) {
+      return data.keys().hasAll([
+          'auditId', 'siteId', 'ownerId', 'targetUrl', 'httpStatus', 'score',
+          'titleTag', 'hasMetaDescription', 'canonicalUrl', 'robotsAllowed',
+          'sitemapUrlCount', 'httpsEnforced', 'priorityTier', 'summary',
+          'findings', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'auditId', 'siteId', 'ownerId', 'targetUrl', 'httpStatus', 'score',
+          'titleTag', 'hasMetaDescription', 'canonicalUrl', 'robotsAllowed',
+          'sitemapUrlCount', 'httpsEnforced', 'priorityTier', 'summary',
+          'findings', 'createdAt'
+        ]) &&
+        isValidId(data.auditId) && data.auditId == auditId &&
+        isValidId(data.siteId) && data.siteId == siteId &&
+        isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.targetUrl is string && data.targetUrl.size() >= 4 && data.targetUrl.size() <= 512 &&
+        data.httpStatus is number && data.httpStatus >= 0 && data.httpStatus <= 599 &&
+        data.score is number && data.score >= 0 && data.score <= 100 &&
+        data.titleTag is string && data.titleTag.size() <= 200 &&
+        data.hasMetaDescription is bool &&
+        data.canonicalUrl is string && data.canonicalUrl.size() <= 512 &&
+        data.robotsAllowed is bool &&
+        data.sitemapUrlCount is number && data.sitemapUrlCount >= 0 &&
+        data.httpsEnforced is bool &&
+        data.priorityTier in ['gov', 'qa', 'standard'] &&
+        data.summary is string && data.summary.size() <= 400 &&
+        data.findings is list && data.findings.size() <= 12 &&
+        (data.findings.size() == 0 || data.findings[0] is string) &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidQuote(data, siteId, quoteId) {
+      return data.keys().hasAll([
+          'quoteId', 'siteId', 'ownerId', 'number', 'customerName',
+          'projectTitle', 'totalQar', 'status', 'priorityTier',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'quoteId', 'siteId', 'ownerId', 'number', 'customerName',
+          'projectTitle', 'totalQar', 'status', 'priorityTier',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.quoteId) && data.quoteId == quoteId &&
+        isValidId(data.siteId) && data.siteId == siteId &&
+        isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.number is string && data.number.size() >= 2 && data.number.size() <= 48 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140 &&
+        data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 200 &&
+        data.totalQar is number && data.totalQar >= 0 &&
+        data.status in ['Draft', 'Sent', 'Approved', 'Converted'] &&
+        data.priorityTier in ['gov', 'qa', 'standard'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAuditLog(data, siteId, logId) {
+      return data.keys().hasAll([
+          'logId', 'siteId', 'ownerId', 'category', 'action',
+          'resource', 'summary', 'outcome', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'logId', 'siteId', 'ownerId', 'category', 'action',
+          'resource', 'summary', 'outcome', 'createdAt'
+        ]) &&
+        isValidId(data.logId) && data.logId == logId &&
+        isValidId(data.siteId) && data.siteId == siteId &&
+        isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 120 &&
+        data.resource is string && data.resource.size() >= 1 && data.resource.size() <= 180 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+        data.outcome in ['success', 'failed', 'denied'] &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // ---------- Connection Check Document ----------
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    // ---------- Admin Registry ----------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list, write: if false;
+    }
+
+    // ---------- Users & PII Isolation ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdminEmail());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPublic(incoming(), userId);
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserPublic(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'roleLabel', 'updatedAt']);
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdminEmail());
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(docId) &&
+          docId == 'info' &&
+          isOwner(userId) &&
+          isValidUserPrivate(incoming(), userId);
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(docId) &&
+          docId == 'info' &&
+          (isOwner(userId) || isAdmin()) &&
+          isValidUserPrivate(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'boundSiteId', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // ---------- Tenant Site Workspaces ----------
+    match /sites/{siteId} {
+      allow get: if isValidId(siteId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdminEmail());
+      allow create: if isVerifiedUser() &&
+        isValidId(siteId) &&
+        isValidSite(incoming(), siteId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(siteId) &&
+        isValidSite(incoming(), siteId) &&
+        (existing().ownerId == request.auth.uid || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().siteId == existing().siteId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().nonTransferable == true &&
+        incoming().policyTransferAllowed == false &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'domain', 'subdomain', 'region', 'plan', 'status',
+            'domainPriorityEnabled', 'boundGoogleAccount', 'policyId',
+            'policyChecksum', 'qatarGeoPolicyEnabled', 'policyGuardEnabled', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      match /analyticsSnapshots/{snapshotId} {
+        allow get: if isValidId(siteId) && isValidId(snapshotId) && canAccessSiteParent(siteId);
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdminEmail());
+        allow create: if isVerifiedUser() &&
+          isValidId(siteId) && isValidId(snapshotId) &&
+          isValidAnalyticsSnapshot(incoming(), siteId, snapshotId) &&
+          canAccessSiteParent(siteId);
+        allow update, delete: if false;
+      }
+
+      match /indexingChecks/{checkId} {
+        allow get: if isValidId(siteId) && isValidId(checkId) && canAccessSiteParent(siteId);
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdminEmail());
+        allow create: if isVerifiedUser() &&
+          isValidId(siteId) && isValidId(checkId) &&
+          isValidIndexingCheck(incoming(), siteId, checkId) &&
+          canAccessSiteParent(siteId);
+        allow update, delete: if false;
+      }
+
+      match /siteAudits/{auditId} {
+        allow get: if isValidId(siteId) && isValidId(auditId) && canAccessSiteParent(siteId);
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdminEmail());
+        allow create: if isVerifiedUser() &&
+          isValidId(siteId) && isValidId(auditId) &&
+          isValidSiteAudit(incoming(), siteId, auditId) &&
+          canAccessSiteParent(siteId);
+        allow update, delete: if false;
+      }
+
+      match /quotes/{quoteId} {
+        allow get: if isValidId(siteId) && isValidId(quoteId) && canAccessSiteParent(siteId);
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdminEmail());
+        allow create: if isVerifiedUser() &&
+          isValidId(siteId) && isValidId(quoteId) &&
+          isValidQuote(incoming(), siteId, quoteId) &&
+          incoming().createdAt == request.time &&
+          canAccessSiteParent(siteId);
+        allow update: if isVerifiedUser() &&
+          isValidId(siteId) && isValidId(quoteId) &&
+          isValidQuote(incoming(), siteId, quoteId) &&
+          canAccessSiteParent(siteId) &&
+          existing().status != 'Converted' &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().siteId == existing().siteId &&
+          incoming().quoteId == existing().quoteId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'totalQar', 'projectTitle', 'priorityTier', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isValidId(siteId) && isValidId(logId) && canAccessSiteParent(siteId);
+        allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdminEmail());
+        allow create: if isVerifiedUser() &&
+          isValidId(siteId) && isValidId(logId) &&
+          isValidAuditLog(incoming(), siteId, logId) &&
+          canAccessSiteParent(siteId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}
